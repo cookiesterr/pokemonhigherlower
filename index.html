@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokemon - Higher or Lower</title>
+  <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+  <header>
+    <div>STREAK: <span id="score">0</span></div>
+    <div>STAT: <span id="stat-name">LOADING</span></div>
+    <div>BEST: <span id="high-score">0</span></div>
+  </header>
+
+  <main class="battle-arena">
+    <section class="fighter-panel">
+      <h2 id="left-name"></h2>
+      <p><span id="left-stat-label">BASE HP</span>: <strong id="left-val">0</strong></p>
+      <img id="left-img" src="" alt="Left Pokemon">
+    </section>
+
+    <section class="fighter-panel">
+      <img id="right-img" src="" alt="Right Pokemon">
+      <h2 id="right-name"></h2>
+      <div id="action-menu">
+        <button onclick="makeguess('higher')">HIGHER</button>
+        <button onclick="makeguess('lower')">LOWER</button>
+      </div>
+      <p id="right-readout" class="hidden">
+        <span id="right-stat-label">BASE HP</span>: <strong id="right-val">0</strong>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p id="dialogue-text">A wild Pokemon appeared!</p>
+  </footer>
+
+  <script scr="script.js"></script>
+</body>
+</html>
