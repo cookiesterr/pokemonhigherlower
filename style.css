@@ -1,0 +1,15 @@
+*{
+  box-sizing:border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.battle-arena {
+  display:flex;
+  justify-content: space-around;
+  padding:40px;
+}
+
+.hidden {
+  display: none !important;
+}
