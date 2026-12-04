@@ -223,3 +223,13 @@ body {
   font-size: 0.8rem;
   line-height: 1.6;
 }
+
+.start-backdrop {
+  background-color: #9bbc0f;
+}
+
+.start-title {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}

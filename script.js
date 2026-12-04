@@ -20,6 +20,7 @@ const ui = {
   modal: $("gameover-modal"),
   modalMsg: $("gameover-msg"),
   finalScore: $("final-score"),
+  startModal: $("start-modal"),
 };
 
 let leftMon = null;
@@ -138,4 +139,8 @@ async function makeGuess(choice) {
   }, 1400);
 }
 }
+
+function startGame() {
+ui.startModal.classList.add("hidden");
 initGame();
+}
