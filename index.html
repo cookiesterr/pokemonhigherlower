@@ -10,10 +10,10 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header> class="hud-bar">
-    <div>class="hud=item">STREAK: <span id="score">0</span></div>
-    <div>class="hud-category">STAT: <span id="stat-name">LOADING</span></div>
-    <div>class="hud-item>BEST: <span id="high-score">0</span></div>
+  <header class="hud-bar">
+    <div class="hud-item">STREAK: <span id="score">0</span></div>
+    <div class="hud-category">STAT: <span id="stat-name">LOADING</span></div>
+    <div class="hud-item">BEST: <span id="high-score">0</span></div>
   </header>
 
   <main class="battle-arena">
@@ -38,7 +38,7 @@
       </div>
     </section>
 
-    <div class="vs-badge-retro-box">VS</div>
+    <div class="vs-badge retro-box">VS</div>
 
     <section class="fighter-panel right-panel">
       <div class="sprite-stage">
@@ -57,13 +57,13 @@
         </div>
 
         <div id="action-menu">
-          <button class="retro-btn" onclick="makeguess('higher')">HIGHER</button>
-          <button class="retro-btn" onclick="makeguess('lower')">LOWER</button>
+          <button class="retro-btn" onclick="makeGuess('higher')">HIGHER</button>
+          <button class="retro-btn" onclick="makeGuess('lower')">LOWER</button>
         </div>
         <p id="right-readout" class="stat-readout hidden">
           <span id="right-stat-label">BASE HP</span>: <strong id="right-val">0</strong>
         </p>
-      </div>  
+      </div>
     </section>
   </main>
 
@@ -71,6 +71,14 @@
     <p id="dialogue-text">A wild Pokemon appeared!</p>
   </footer>
 
-  <script scr="script.js"></script>
+  <div id="gameover-modal" class="modal-backdrop hidden">
+    <div class="modal-card retro-box">
+      <h2>YOU BLACKED OUT!</h2>
+      <p id="gameover-msg">--- had higher stats.</p>
+      <p class="final-streak">FINAL STREAK: <span id="final-score">0</span></p>
+      <button class="retro-btn" onclick="initGame()">PLAY AGAIN</button>
+    </div>
+  </div>
+  <script src="script.js"></script>
 </body>
 </html>

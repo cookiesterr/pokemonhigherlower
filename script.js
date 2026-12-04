@@ -16,12 +16,18 @@ const ui = {
   rightReadout: $("right-readout"),
   dialogue: $("dialogue-text"),
   score: $("score"),
+  highScore: $("high-score"),
+  modal: $("gameover-modal"),
+  modalMsg: $("gameover-msg"),
+  finalScore: $("final-score"),
 };
 
 let leftMon = null;
 let rightMon = null;
 let currentStatIndex = 0;
 let score = 0;
+let highScore = Number(localStorage.getItem("pokeRetroHigh")) || 0;
+ui.highScore.innerText = highScore;
 let isLocked = false;
 
 async function fetchRandomPokemon() {
@@ -31,6 +37,7 @@ async function fetchRandomPokemon() {
 
   const animatedSprite = data.sprites.versions?.["generation-v"]?.["black-white"]?.animated?.front_default;
 
+  
   return {
     name: data.name.replace("-",""),
     sprite: animatedSprite || data.sprites.front_default,
@@ -41,6 +48,13 @@ async function fetchRandomPokemon() {
 
 function pickRandomStat() {
   currentStatIndex = Math.floor(Math.random()*STAT_NAMES.length);
+}
+
+function playCry(cryUrl) {
+  if (!cryUrl) return;
+  const audio = new Audio(cryUrl);
+  audio.volume = 0.25;
+  audio.play().catch(() => {});
 }
 
 function updateUI() {
@@ -68,12 +82,13 @@ async function initGame() {
   score = 0;
   ui.score.innerText = score;
   ui.dialogue.innerText = "Searching tall grass...";
+  ui.modal.classList.add("hidden");
 
   leftMon = await fetchRandomPokemon();
   rightMon = await fetchRandomPokemon();
   pickRandomStat();
   updateUI();
-  isLOcked = false;
+  isLocked = false;
 }
 
 async function makeGuess(choice) {
@@ -87,6 +102,7 @@ async function makeGuess(choice) {
   ui.actionMenu.classList.add("hidden");
   ui.rightVal.innerText = rightVal;
   ui.rightReadout.classList.remove("hidden");
+  playCry(rightMon.cry);
 
   const isCorrect= 
     (choice === "higher" && rightVal >= leftVal) ||
@@ -95,6 +111,11 @@ async function makeGuess(choice) {
   if (isCorrect) {
     score++;
     ui.score.innerText = score;
+    if (score > highScore) {
+    highScore = score;
+    localStorage.setItem("pokeRetroHigh", highScore);
+    ui.highScore.innerText = highScore;
+  }
     ui.dialogue.innerText = 
      `Super effective! ${rightMon.name.toUpperCase()} has ${rightVal} ${statLabel}!`;
     setTimeout(async () => {
@@ -105,10 +126,16 @@ async function makeGuess(choice) {
       isLocked = false;
     }, 1500);
   } else {
-    ui.dialogue.innerText =
-     `Not Very Effective! ${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel}. Restarting...`;
-    setTimeout(() => initGame(), 1500);
-  }
-}
+  ui.dialogue.innerText =
+    `Not very effective... ${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel}.`;
 
+  setTimeout(() => {
+    ui.modalMsg.innerText =
+      `${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel} vs ${leftMon.name.toUpperCase()}'s ${leftVal}.`;
+    ui.finalScore.innerText = score;
+    ui.modal.classList.remove("hidden");
+    isLocked = false;
+  }, 1400);
+}
+}
 initGame();
