@@ -71,6 +71,26 @@ async function makeGuess(choice) {
   document.getElementById("right-readout").classList.remove("hidden");
 
   const isCorrect= 
-    (choice = "higher")
+    (choice === "higher" && rightVal >= leftVal) ||
+    (choice === "lower" && rightVal <= leftVal);
 
+  if (isCorrect) {
+    score++;
+    document.getElementById("score").innerText = score;
+    document.getElementById("dialogue-text").innerText = 
+     `Super effective! ${rightMon.name.toUpperCase()} has ${rightVal} ${statLabel}!`;
+    setTimeout(async () => {
+      leftMon = rightMon;
+      rightMon = await fetchRandomPokemon();
+      pickRandomStat();
+      updateUI();
+      isLocked = false;
+    }, 1500);
+  } else {
+    document.getElementById("dialogue-text").innerText =
+     `Not Very Effective! ${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel}. Restarting...`;
+    setTimeout(() => initGame(), 1500);
+  }
 }
+
+initGame();
