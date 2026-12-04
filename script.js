@@ -1,4 +1,23 @@
 const STAT_NAMES = ["HP", "ATTACK", "DEFENSE", "SP. ATK", "SP. DEF", "SPEED"];
+
+const $ = (id) => document.getElementById(id);
+
+const ui = {
+  statName: $("stat-name"),
+  leftName: $("left-name"),
+  leftImg: $("left-img"),
+  leftStatLabel: $("left-stat-label"),
+  leftVal: $("left-val"),
+  rightName: $("right-name"),
+  rightImg: $("right-img"),
+  rightStatLabel: $("right-stat-label"),
+  rightVal: $("right-val"),
+  actionMenu: $("action-menu"),
+  rightReadout: $("right-readout"),
+  dialogue: $("dialogue-text"),
+  score: $("score"),
+};
+
 let leftMon = null;
 let rightMon = null;
 let currentStatIndex = 0;
@@ -26,30 +45,29 @@ function pickRandomStat() {
 
 function updateUI() {
   const statLabel = STAT_NAMES[currentStatIndex];
-  document.getElementById("stat-name").innerText = statLabel;
+  ui.statName.innerText = statLabel;
 
-  document.getElementById("left-name").innerText = leftMon.name;
-  document.getElementById("left-img").src = leftMon.sprite;
-  document.getElementById("left-stat-label").innerText = `BASE ${statLabel}`;
-  document.getElementById("left-val").innerText = leftMon.stats[currentStatIndex];
+  ui.leftName.innerText = leftMon.name;
+  ui.leftImg.src = leftMon.sprite;
+  ui.leftStatLabel.innerText = `BASE ${statLabel}`;
+  ui.leftVal.innerText = leftMon.stats[currentStatIndex];
 
+  ui.rightName.innerText = rightMon.name;
+  ui.rightImg.src = rightMon.sprite;
+  ui.rightStatLabel.innerText = `BASE ${statLabel}`;
 
-  document.getElementById("right-name").innerText = rightMon.name;
-  document.getElementById("right-img").src = rightMon.sprite;
-  document.getElementById("right-stat-label").innerText = `BASE ${statLabel}`;
+  ui.actionMenu.classList.remove("hidden");
+  ui.rightReadout.classList.add("hidden");
 
-  document.getElementById("action-menu").classList.remove("hidden");
-  document.getElementById("right-readout").classList.add("hidden");
-
-  document.getElementById("dialogue-text").innerText = 
+  ui.dialogue.innerText = 
    `Does ${rightMon.name.toUpperCase()} have HIGHER or LOWER ${statLabel} than ${leftMon.name.toUpperCase()}?`;
 }
 
 async function initGame() {
   isLocked = true;
   score = 0;
-  document.getElementById("score").innerText = score;
-  document.getElementById("dialogue-text").innerText = "Searching tall grass...";
+  ui.score.innerText = score;
+  ui.dialogue.innerText = "Searching tall grass...";
 
   leftMon = await fetchRandomPokemon();
   rightMon = await fetchRandomPokemon();
@@ -66,9 +84,9 @@ async function makeGuess(choice) {
   const rightVal = rightMon.stats[currentStatIndex];
   const statLabel = STAT_NAMES[currentStatIndex];
 
-  document.getElementById("action-menu").classList.add("hidden");
-  document.getElementById("right=val").innerText = rightVal;
-  document.getElementById("right-readout").classList.remove("hidden");
+  ui.actionMenu.classList.add("hidden");
+  ui.rightVal.innerText = rightVal;
+  ui.rightReadout.classList.remove("hidden");
 
   const isCorrect= 
     (choice === "higher" && rightVal >= leftVal) ||
@@ -76,8 +94,8 @@ async function makeGuess(choice) {
 
   if (isCorrect) {
     score++;
-    document.getElementById("score").innerText = score;
-    document.getElementById("dialogue-text").innerText = 
+    ui.score.innerText = score;
+    ui.dialogue.innerText = 
      `Super effective! ${rightMon.name.toUpperCase()} has ${rightVal} ${statLabel}!`;
     setTimeout(async () => {
       leftMon = rightMon;
@@ -87,7 +105,7 @@ async function makeGuess(choice) {
       isLocked = false;
     }, 1500);
   } else {
-    document.getElementById("dialogue-text").innerText =
+    ui.dialogue.innerText =
      `Not Very Effective! ${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel}. Restarting...`;
     setTimeout(() => initGame(), 1500);
   }

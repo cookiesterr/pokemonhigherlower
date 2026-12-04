@@ -3,38 +3,71 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pokemon - Higher or Lower</title>
+  <title>Pokemon - Higher or Lower</title> 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2p&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-
 </head>
 <body>
-  <header>
-    <div>STREAK: <span id="score">0</span></div>
-    <div>STAT: <span id="stat-name">LOADING</span></div>
-    <div>BEST: <span id="high-score">0</span></div>
+  <header> class="hud-bar">
+    <div>class="hud=item">STREAK: <span id="score">0</span></div>
+    <div>class="hud-category">STAT: <span id="stat-name">LOADING</span></div>
+    <div>class="hud-item>BEST: <span id="high-score">0</span></div>
   </header>
 
   <main class="battle-arena">
-    <section class="fighter-panel">
-      <h2 id="left-name"></h2>
-      <p><span id="left-stat-label">BASE HP</span>: <strong id="left-val">0</strong></p>
-      <img id="left-img" src="" alt="Left Pokemon">
+    <section class="fighter-panel left-panel">
+      <div class="status-box retro-box">
+        <div class="name-row">
+          <h2 id="left-name">---</h2>
+          <span class="level-tag">Lv.50</span>
+        </div>
+        <div class="hp-bar-deco">
+          <span class="hp-label">HP</span>
+          <div class="hp-track"><div class="hp-fill"></div></div>
+        </div>
+        <p class="stat-readout">
+          <span id="left-stat-label">BASE HP</span>: <strong id="left-val">0</strong>
+        </p>
+      </div>
+
+      <div class="sprite-stage">
+        <img id="left-img" src="" alt="Left Pokemon">
+        <div class="ground-oval"></div>
+      </div>
     </section>
 
-    <section class="fighter-panel">
-      <img id="right-img" src="" alt="Right Pokemon">
-      <h2 id="right-name"></h2>
-      <div id="action-menu">
-        <button onclick="makeguess('higher')">HIGHER</button>
-        <button onclick="makeguess('lower')">LOWER</button>
+    <div class="vs-badge-retro-box">VS</div>
+
+    <section class="fighter-panel right-panel">
+      <div class="sprite-stage">
+        <img id="right-img" src="" alt="Right Pokemon">
+        <div class="ground-oval"></div>
       </div>
-      <p id="right-readout" class="hidden">
-        <span id="right-stat-label">BASE HP</span>: <strong id="right-val">0</strong>
-      </p>
+
+      <div class="status-box retro-box">
+        <div class="name-row">
+          <h2 id="right-name">---</h2>
+          <span class="level-tag">Lv.50</span>
+        </div>
+        <div class="hp-bar-deco">
+          <span class="hp-label">HP</span>
+          <div class="hp-track"><div class="hp-fill"></div></div>
+        </div>
+
+        <div id="action-menu">
+          <button class="retro-btn" onclick="makeguess('higher')">HIGHER</button>
+          <button class="retro-btn" onclick="makeguess('lower')">LOWER</button>
+        </div>
+        <p id="right-readout" class="stat-readout hidden">
+          <span id="right-stat-label">BASE HP</span>: <strong id="right-val">0</strong>
+        </p>
+      </div>  
     </section>
   </main>
 
-  <footer>
+  <footer class="dialogue-box retro-box">
     <p id="dialogue-text">A wild Pokemon appeared!</p>
   </footer>
 
