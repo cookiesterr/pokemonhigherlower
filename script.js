@@ -45,21 +45,42 @@ function preloadImage(url) {
     setTimeout(resolve, 2500);
   });
 }
-async function fetchRandomPokemon() {
-  const id = Math.floor(Math.random()*649)+1;
-  const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
-  const data = await response.json();
+async function fetchRandomPokemon(retries = 3) {
+  for (let attempt = 0; attempt < retries; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(()=> controller.abort(), 3500);
 
-  const animatedSprite = data.sprites.versions?.["generation-v"]?.["black-white"]?.animated?.front_default;
-  const spriteUrl = animatedSprite || data.sprites.front_default;
+    try {
+      const id = Math.floor(Math.random()*649)+1;
+      const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`, {
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
 
-  await preloadImage(spriteUrl);
+      const animatedSprite = data.sprites.versions?.["generation-v"]?.["black-white"]?.animated?.front_default;
+      const spriteUrl = animatedSprite || data.sprites.front_default;
+
+      await preloadImage(spriteUrl);
+
+      return {
+        name: data.name.replace("-",""),
+        sprite: spriteUrl,
+        stats: data.stats.map((s) => s.base_stat),
+        cry: data.cries?.latest || null,
+      };
+    } catch (err) {
+
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
 
   return {
-    name: data.name.replace("-",""),
-    sprite: spriteUrl,
-    stats: data.stats.map((s) => s.base_stat),
-    cry: data.cries?.latest || null,
+    name: "Pikachu",
+    sprite:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/25.gif",
+    stats: [35, 55, 40, 50, 50, 90],
+    cry: null,
   };
 }
 
@@ -156,6 +177,7 @@ async function makeGuess(choice) {
 async function playCatchSequence() {
   try {
   const caughtName = rightMon.name.toUpperCase();
+  const nextChallengerPromise = fetchRandomPokemon();
 
   ui.dialogue.innerText = "Go! POKé BALL!";
   ui.pokeball.className = "pokeball throw";
@@ -170,11 +192,12 @@ async function playCatchSequence() {
 
   ui.pokeball.classList.add("caught");
   ui.dialogue.innerText = `GOTCHA! ${caughtName} was caught!`;
-  const nextChallenger = await fetchRandomPokemon();
-  await wait(700);
+  await wait(900);
+
+  const nextChallenger=await nextChallengerPromise;
 
   ui.pokeball.className = "pokeball hidden";
-  ui.rightBox.classList.add("invisible");
+  ui.rightBox?.classList.add("invisible");
 
   leftMon=rightMon;
   rightMon=nextChallenger;
