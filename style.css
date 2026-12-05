@@ -5,7 +5,7 @@
 }
 
 body {
-  font-family: 'PRESS START TO PLAY', monospace;
+  font-family: 'PRESS START 2P', monospace;
   background-color: #9bbc0f;
   color: #0f380f;
   height: 100vh;
@@ -171,7 +171,7 @@ body {
 
 .retro-btn {
   flex: 1;
-  font-family: 'PRESS START TO PLAY', monospace;
+  font-family: 'PRESS START 2P', monospace;
   font-size: 0.75rem;
   padding: 12px 10px;
   background-color: #ffff;
@@ -189,10 +189,6 @@ body {
   padding: 18px 20px;
   font-size: 0.85rem;
   line-height: 1.6;
-}
-
-.hidden {
-  display: none !important;
 }
 
 .modal-backdrop {
@@ -224,12 +220,147 @@ body {
   line-height: 1.6;
 }
 
-.start-backdrop {
-  background-color: #9bbc0f;
+.title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  background-color:#080808;
 }
 
-.start-title {
-  font-size: 1.2rem;
-  line-height: 1.6;
-  margin-bottom: 16px;
+.top-trim {
+  height: 28px;
+  background-color: #e06000;
+  border-bottom: 14px solid #080808;
+}
+
+.sky-stage {
+  position: relative;
+  flex: 1;
+  background-color: #48b0a8;
+  padding: 20px 5%;
+  display: flex;
+  align-items: center;
+  overflow: visible;
+}
+
+.logo-group {
+  position: relative;
+  z-index: 2;
+  width: 66%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.poke-logo {
+  font-size: clamp(2.8rem, 8.2vw, 7rem);
+  color: #ffde00;
+  letter-spacing: 4px;
+  transform: rotate(-3deg);
+  text-shadow:
+    -5px -5px 0 #23459c,
+     5px -5px 0 #23459c,
+    -5px  5px 0 #23459c,
+     5px  5px 0 #23459c,
+     0px  8px 0 #142864,
+     8px 11px 0 #080808;
+  margin-bottom: 24px;
+}
+
+.sub-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: rotate(-2deg);
+}
+
+.sub-logo span {
+  font-size: clamp(1.5rem, 4vw, 3.4rem);
+  color: #ffffff;
+  line-height: 1.25;
+  text-shadow:
+    -4px -4px 0 #181818,
+     4px -4px 0 #181818,
+    -4px  4px 0 #181818,
+     4px  4px 0 #181818,
+     0px  7px 0 #181818;
+}
+
+.ember-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  background: repeating-linear-gradient(
+90deg,
+#f8d858 0px,
+#f8d858 24px,
+#f08818 24px,
+#f08818 44px,
+transparent 44px,
+transparent 58px
+);
+opacity: 0.85;
+}
+
+.hero-charizard {
+  position: absolute;
+  right: 6%;
+  bottom: -68px;
+  width: clamp(210px, 34vw, 360px);
+  height: clamp(210px, 34vw, 360px);
+  object-fit: contain;
+  image-rendering: pixelated;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.bottom-stage {
+  height: 30vh;
+  min-height: 160px;
+  background-color: #080808;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 36px 20px 20px;
+  position: relative;
+  z-index: 3;
+}
+
+.press-start-btn {
+  font-family: 'PRESS START 2P', monospace;
+  background: none;
+  border: none;
+  color: #ffffff;
+  font-size: clamp(1rem, 2.5vw, 1.45rem);
+  letter-spacing: 3px;
+  cursor: pointer;
+  animation: startBlink 1.1s steps(2,start) infinite;
+}
+
+.press-start-btn:hover {
+  color:#ffde00;
+}
+
+.title-footer {
+  color: #e8e8e8;
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 0 #c83000;
+}
+
+@keyframes startBlink {
+  0%, 70% { opacity: 1; }
+  71%, 100% { opacity: 0; }
+}
+
+.hidden {
+  display: none !important;
 }

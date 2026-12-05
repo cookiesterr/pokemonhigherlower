@@ -6,7 +6,7 @@
   <title>Pokemon - Higher or Lower</title> 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2p&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -71,11 +71,27 @@
     <p id="dialogue-text">A wild Pokemon appeared!</p>
   </footer>
 
-  <div id="start-modal" class="modal-backdrop start-backdrop">
-    <div class="modal-card retro-box">
-      <h1 class="start-title">POKÉMON<br> HIGHER or LOWER</h1>
-      <p>Guess if the wild Pokemon's base stat is higher or lower than your Pokemon's!</p>
-      <button class="retro-btn" onclick="startGame()">PRESS START</button>
+  <div id="start-modal" class="title-screen">
+    <div class="top-trim"></div>
+
+    <div class="sky-stage">
+      <div class="logo-group">
+        <h1 class="poke-logo">POKÉMON</h1>
+        <div class="sub-logo">
+          <span>HIGHER or LOWER</span>
+        </div>
+      </div>
+
+      <img 
+       src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/6.png"
+       alt ="Charizard"
+       class="hero-charizard"
+       />
+       <div class = "ember-horizon"></div>
+    </div>
+    <div class="bottom-stage">
+      <button class="press-start-btn" onclick="startGame()">PRESS START</button>
+      <p class="title-footer">BEST STREAK: <span id="start-best">0</span></p>
     </div>
   </div> 
 
