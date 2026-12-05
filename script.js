@@ -57,9 +57,9 @@ async function fetchRandomPokemon() {
 
   return {
     name: data.name.replace("-",""),
-    sprite: animatedSprite || data.sprites.front_default,
+    sprite: spriteUrl,
     stats: data.stats.map((s) => s.base_stat),
-    cry: data.cries?.latest || null
+    cry: data.cries?.latest || null,
   };
 }
 
@@ -87,13 +87,16 @@ function updateUI() {
   ui.rightImg.src = rightMon.sprite;
   ui.rightStatLabel.innerText = `BASE ${statLabel}`;
 
+  ui.pokeball.className = "pokeball hidden";
+  ui.leftImg.classList.remove("hidden", "invisible", "send-out");
+  ui.rightImg.classList.remove("hidden", "invisible", "absorb-mon", "wild-slide-in")
+  ui.rightBox?.classList.remove("hidden", "invisible");
+
   ui.actionMenu.classList.remove("hidden");
   ui.rightReadout.classList.add("hidden");
 
-  ui.rightBox.classList.remove("invisible");
-
   ui.dialogue.innerText = 
-   `Does ${rightMon.name.toUpperCase()} have HIGHER or LOWER ${statLabel} than ${leftMon.name.toUpperCase()}?`;
+   `Does ${rightMon.name.toUpperCase()} have HIGHER or LOWER ${statLabel} than ${leftMon.name.toUpperCase() }?`;
 }
 
 async function initGame() {
@@ -136,22 +139,22 @@ async function makeGuess(choice) {
     ui.highScore.innerText = highScore;
     ui.startBest.innerText = highScore;
   }
-  await playCatchSequence(rightVal, statLabel);
+  await playCatchSequence();
   } else {
   ui.dialogue.innerText =
     `Not very effective... ${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel}.`;
 
-  setTimeout(() => {
-    ui.modalMsg.innerText =
-      `${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel} vs ${leftMon.name.toUpperCase()}'s ${leftVal}.`;
-    ui.finalScore.innerText = score;
-    ui.modal.classList.remove("hidden");
-    isLocked = false;
-    }, 1400);
+  await wait(1400);
+  ui.modalMsg.innerText = 
+   `${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel} vs ${leftMon.name.toUpperCase()}'s ${leftVal}.`;
+  ui.finalScore.innerText = score;
+  ui.modal.classList.remove("hidden");
+  isLocked = false;
   }
 }
 
-async function playCatchSequence(rightVal, statLabel) {
+async function playCatchSequence() {
+  try {
   const caughtName = rightMon.name.toUpperCase();
 
   ui.dialogue.innerText = "Go! POKé BALL!";
@@ -159,19 +162,20 @@ async function playCatchSequence(rightVal, statLabel) {
   await wait(450);
 
   ui.rightImg.classList.add("absorb-mon");
-  await wait(200);
-  ui.rightImg.classList.add("hidden");
+  await wait(350);
+  ui.rightImg.classList.add("invisible");
 
   ui.pokeball.className = "pokeball wobble";
-  await(950);
+  await wait(950);
 
   ui.pokeball.classList.add("caught");
   ui.dialogue.innerText = `GOTCHA! ${caughtName} was caught!`;
   const nextChallenger = await fetchRandomPokemon();
-  await wait(800);
+  await wait(700);
 
   ui.pokeball.className = "pokeball hidden";
   ui.rightBox.classList.add("invisible");
+
   leftMon=rightMon;
   rightMon=nextChallenger;
   pickRandomStat();
@@ -189,13 +193,13 @@ async function playCatchSequence(rightVal, statLabel) {
   await wait(450);
   ui.leftImg.classList.remove("send-out");
 
-  ui.rightImg.classList.remove("absorb-mon, invisible");
   updateUI();
   ui.rightImg.classList.add("wild-slide-in");
   await wait(500);
-
   ui.rightImg.classList.remove("wild-slide-in");
+ }finally {
   isLocked=false;
+ }
 }
 
 function startGame() {
