@@ -21,6 +21,8 @@ const ui = {
   modalMsg: $("gameover-msg"),
   finalScore: $("final-score"),
   startModal: $("start-modal"),
+  startBest: $("start-best"),
+  pokeball: $("pokeball"),
 };
 
 let leftMon = null;
@@ -29,6 +31,7 @@ let currentStatIndex = 0;
 let score = 0;
 let highScore = Number(localStorage.getItem("pokeRetroHigh")) || 0;
 ui.highScore.innerText = highScore;
+ui.startBest.innerText = highScore;
 let isLocked = false;
 
 async function fetchRandomPokemon() {
@@ -116,6 +119,7 @@ async function makeGuess(choice) {
     highScore = score;
     localStorage.setItem("pokeRetroHigh", highScore);
     ui.highScore.innerText = highScore;
+    ui.startBest.innerText = highScore;
   }
     ui.dialogue.innerText = 
      `Super effective! ${rightMon.name.toUpperCase()} has ${rightVal} ${statLabel}!`;
