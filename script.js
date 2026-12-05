@@ -35,6 +35,36 @@ ui.highScore.innerText = highScore;
 ui.startBest.innerText = highScore;
 let isLocked = false;
 
+const titleMusic = new Audio("phltitlescreen.mp3");
+titleMusic.loop = true;
+titleMusic.volume = 0.5;
+
+const gameMusic = new Audio("phlcrop1.mp3")
+gameMusic.loop = true;
+gameMusic.volume = 0.5;
+
+const clickSound = new Audio("phlbuttonclick.mp3");
+clickSound.volume = 0.8;
+
+titleMusic.play().catch(() => {
+  const unlockTitleAudio = () => {
+    if (!ui.startModal.classList.contains("hidden")) {
+      titleMusic.play().catch(() => {});
+    }
+    document.removeEventListener("pointerdown", unlockTitleAudio);
+    document.removeEventListener("keydown", unlockTitleAudio);
+  };
+  document.addEventListener("pointerdown", unlockTitleAudio);
+  document.addEventListener("keydown", unlockTitleAudio);
+});
+
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".retro-btn, .press-start-btn")) {
+    clickSound.currentTime = 0;
+    clickSound.play().catch(() => {});
+  }
+});
+
 function preloadImage(url) {
   return new Promise((resolve)=> {
     if(!url) return resolve();
@@ -226,6 +256,10 @@ async function playCatchSequence() {
 }
 
 function startGame() {
-ui.startModal.classList.add("hidden");
-initGame();
+  titleMusic.pause();
+  titleMusic.currentTime = 0;
+  gameMusic.play().catch(() => {});
+
+  ui.startModal.classList.add("hidden");
+  initGame();
 }
