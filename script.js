@@ -34,14 +34,26 @@ ui.highScore.innerText = highScore;
 ui.startBest.innerText = highScore;
 let isLocked = false;
 
+function preloadImage(url) {
+  return new Promise((resolve)=> {
+    if(!url) return resolve();
+    const img = new Image();
+    img.onload = resolve;
+    img.onerror = resolve;
+    img.src = url;
+    setTimeout(resolve, 2500);
+  });
+}
 async function fetchRandomPokemon() {
   const id = Math.floor(Math.random()*649)+1;
   const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
   const data = await response.json();
 
   const animatedSprite = data.sprites.versions?.["generation-v"]?.["black-white"]?.animated?.front_default;
+  const spriteUrl = animatedSprite || data.sprites.front_default;
 
-  
+  await preloadImage(spriteUrl);
+
   return {
     name: data.name.replace("-",""),
     sprite: animatedSprite || data.sprites.front_default,
@@ -145,25 +157,41 @@ async function playCatchSequence(rightVal, statLabel) {
 
   ui.rightImg.classList.add("absorb-mon");
   await wait(200);
+  ui.rightImg.classList.add("hidden");
 
   ui.pokeball.className = "pokeball wobble";
   await(950);
 
   ui.pokeball.classList.add("caught");
   ui.dialogue.innerText = `GOTCHA! ${caughtName} was caught!`;
-  await wait(1100);
+  const nextChallenger = await fetchRandomPokemon();
+  await wait(800);
 
   ui.pokeball.className = "pokeball hidden";
-  ui.rightImg.classList.remove("absorb-mon");
-
   leftMon=rightMon;
-  rightMon=await fetchRandomPokemon();
+  rightMon=nextChallenger;
   pickRandomStat();
-  updateUI();
 
+  const nextStatLabel = STAT_NAMES[currentStatIndex];
+  ui.statName.innerText=nextStatLabel;
+  ui.leftName.innerText=leftMon.name;
+  ui.leftImg.src = leftMon.sprite;
+  ui.leftStatLabel.innerText=`BASE ${nextStatLabel}`;
+  ui.leftVal.innerText=leftMon.stats[currentStatIndex];
+  ui.dialogue.innerText=`GO! ${leftMon.name.toUpperCase()}!`;
+
+  ui.leftImg.classList.add("send-out");
+  playCry(leftMon.cry);
+  await wait(450);
   ui.leftImg.classList.remove("send-out");
+
+  ui.rightImg.classList.remove("absorb-mon, invisible");
+  updateUI();
   ui.rightImg.classList.add("wild-slide-in");
-  isLocked = false;
+  await wait(500);
+
+  ui.rightImg.classList.remove("wild-slide-in");
+  isLocked=false;
 }
 
 function startGame() {

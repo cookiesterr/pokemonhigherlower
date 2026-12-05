@@ -367,6 +367,10 @@ opacity: 0.85;
   display: none !important;
 }
 
+.invisible {
+  visibility: hidden !important;
+}
+
 #pokeball {
   position: absolute;
   bottom: 14px;
@@ -393,7 +397,7 @@ opacity: 0.85;
 }
 
 #right-img.absorb-mon {
-  animation: monAbsorb 0.35s ease-in forwards;
+  animation: monAbsorb 0.35s ease-in forwards !important;
 }
 
 #left-img.send-out {
@@ -448,7 +452,7 @@ opacity: 0.85;
     opacity: 0.4;
   }
   50% {
-    filter: brightness(2.5);
+    filter: brightness( 2.5);
     opacity: 1;
   }
   100% {
