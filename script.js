@@ -1,7 +1,7 @@
 const STAT_NAMES = ["HP", "ATTACK", "DEFENSE", "SP. ATK", "SP. DEF", "SPEED"];
 
 const $ = (id) => document.getElementById(id);
-
+const wait = (ms) => new Promise ((resolve)=>setTimeout(resolve,ms));
 const ui = {
   statName: $("stat-name"),
   leftName: $("left-name"),
@@ -121,15 +121,7 @@ async function makeGuess(choice) {
     ui.highScore.innerText = highScore;
     ui.startBest.innerText = highScore;
   }
-    ui.dialogue.innerText = 
-     `Super effective! ${rightMon.name.toUpperCase()} has ${rightVal} ${statLabel}!`;
-    setTimeout(async () => {
-      leftMon = rightMon;
-      rightMon = await fetchRandomPokemon();
-      pickRandomStat();
-      updateUI();
-      isLocked = false;
-    }, 1500);
+  await playCatchSequence(rightVal, statLabel);
   } else {
   ui.dialogue.innerText =
     `Not very effective... ${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel}.`;
@@ -140,8 +132,38 @@ async function makeGuess(choice) {
     ui.finalScore.innerText = score;
     ui.modal.classList.remove("hidden");
     isLocked = false;
-  }, 1400);
+    }, 1400);
+  }
 }
+
+async function playCatchSequence(rightVal, statLabel) {
+  const caughtName = rightMon.name.toUpperCase();
+
+  ui.dialogue.innerText = "Go! POKé BALL!";
+  ui.pokeball.className = "pokeball throw";
+  await wait(450);
+
+  ui.rightImg.classList.add("absorb-mon");
+  await wait(200);
+
+  ui.pokeball.className = "pokeball wobble";
+  await(950);
+
+  ui.pokeball.classList.add("caught");
+  ui.dialogue.innerText = `GOTCHA! ${caughtName} was caught!`;
+  await wait(1100);
+
+  ui.pokeball.className = "pokeball hidden";
+  ui.rightImg.classList.remove("absorb-mon");
+
+  leftMon=rightMon;
+  rightMon=await fetchRandomPokemon();
+  pickRandomStat();
+  updateUI();
+
+  ui.leftImg.classList.remove("send-out");
+  ui.rightImg.classList.add("wild-slide-in");
+  isLocked = false;
 }
 
 function startGame() {
