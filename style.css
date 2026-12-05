@@ -136,11 +136,13 @@ body {
 }
 
 .sprite-stage img {
-  width: 150px;
-  height: 150px;
-  object-fit: contain;
-  image-rendering: pixelated;
-  z-index: 2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 10px;
+  height: 200px;
 }
 
 .ground-oval {

@@ -23,6 +23,7 @@ const ui = {
   startModal: $("start-modal"),
   startBest: $("start-best"),
   pokeball: $("pokeball"),
+  rightBox: document.querySelector(".right-panel .status-box")
 };
 
 let leftMon = null;
@@ -88,6 +89,8 @@ function updateUI() {
 
   ui.actionMenu.classList.remove("hidden");
   ui.rightReadout.classList.add("hidden");
+
+  ui.rightBox.classList.remove("invisible");
 
   ui.dialogue.innerText = 
    `Does ${rightMon.name.toUpperCase()} have HIGHER or LOWER ${statLabel} than ${leftMon.name.toUpperCase()}?`;
@@ -168,6 +171,7 @@ async function playCatchSequence(rightVal, statLabel) {
   await wait(800);
 
   ui.pokeball.className = "pokeball hidden";
+  ui.rightBox.classList.add("invisible");
   leftMon=rightMon;
   rightMon=nextChallenger;
   pickRandomStat();
