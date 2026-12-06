@@ -157,6 +157,9 @@ async function initGame() {
   ui.dialogue.innerText = "Searching tall grass...";
   ui.modal.classList.add("hidden");
 
+  gameMusic.currentTime = 0;
+  gameMusic.play().catch(() => {});
+
   leftMon = await fetchRandomPokemon();
   rightMon = await fetchRandomPokemon();
   pickRandomStat();
@@ -192,6 +195,8 @@ async function makeGuess(choice) {
   }
   await playCatchSequence();
   } else {
+    gameMusic.pause();
+    gameMusic.currentTime = 0;
   ui.dialogue.innerText =
     `Not very effective... ${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel}.`;
 
@@ -258,7 +263,6 @@ async function playCatchSequence() {
 function startGame() {
   titleMusic.pause();
   titleMusic.currentTime = 0;
-  gameMusic.play().catch(() => {});
 
   ui.startModal.classList.add("hidden");
   initGame();
