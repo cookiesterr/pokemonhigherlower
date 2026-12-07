@@ -34,15 +34,15 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #0f380f;
-  color: #9bbc0f;
+  background-color: #e63946;
+  color: #facc15;
   padding: 14px 20px;
   border: 4px solid #181818;
   font-size: 0.85rem;
 }
 
 .hud-category {
-  background-color: #e63946;
+  background-color: #facc15;
   color: #ffff;
   padding: 8px 14px;
   border: 3px solid #181818;
@@ -142,16 +142,7 @@ body {
   height: 200px;
 }
 
-.vs-badge {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  padding:12px 14px;
-  font-size: 0.9rem;
-  background-color: #facc15;
-  z-index: 5;
-}
+
 
 .action-menu {
   display: flex;
@@ -164,7 +155,7 @@ body {
   font-family: 'PRESS START 2P', monospace;
   font-size: 0.75rem;
   padding: 12px 10px;
-  background-color: #ffff;
+  background-color: #d3d3d3;
   color: #181818;
   border: 3px solid #181818;
   cursor: pointer;
@@ -223,11 +214,13 @@ body {
   height: 28px;
   background-color: #e06000;
   border-bottom: 14px solid #080808;
+  flex-shrink: 0;
 }
 
 .sky-stage {
   position: relative;
   flex: 1;
+  min-height: 0;
   background-color: #48b0a8;
   padding: 20px 5%;
   display: flex;
@@ -246,41 +239,16 @@ body {
   margin-bottom: 24px;
 }
 
-.poke-logo {
-  font-size: clamp(2.8rem, 8.2vw, 7rem);
-  color: #ffde00;
-  letter-spacing: 4px;
-  transform: rotate(-3deg);
-  text-shadow:
-    -5px -5px 0 #23459c,
-     5px -5px 0 #23459c,
-    -5px  5px 0 #23459c,
-     5px  5px 0 #23459c,
-     0px  8px 0 #142864,
-     8px 11px 0 #080808;
-  margin-bottom: 24px;
+.title-logo {
+  width: 100%;
+  max-width: 600px;
+  max-height: 80vh;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  image-rendering: auto ;
+  filter: drop-shadow(5px 7px 0 rgba(8, 8, 8, 0.6));
 }
-
-.sub-logo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  transform: rotate(-2deg);
-}
-
-.sub-logo span {
-  font-size: clamp(1.5rem, 4vw, 3.4rem);
-  color: #ffffff;
-  line-height: 1.25;
-  text-shadow:
-    -4px -4px 0 #181818,
-     4px -4px 0 #181818,
-    -4px  4px 0 #181818,
-     4px  4px 0 #181818,
-     0px  7px 0 #181818;
-}
-
 .ember-horizon {
   position: absolute;
   left: 0;
