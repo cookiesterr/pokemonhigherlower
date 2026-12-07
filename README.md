@@ -28,7 +28,7 @@ Higher or Lower, but for Pokemon stats!. Encounter wild pokemon across Gen I-V, 
 
 | Title Screen | Battle Arena |
 | :---: | :---: |
-| <img src="titlescreen.jp" alt="Title Screen" width="400"> | <img src="battlescreen.png" alt="Battle Arena" width="400"> |
+| <img src="titlescreen.png" alt="Title Screen" width="400"> | <img src="battlescreen.png" alt="Battle Arena" width="400"> |
 
 ---
 
