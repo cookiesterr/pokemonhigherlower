@@ -38,6 +38,10 @@ Higher or Lower, but for Pokemon stats!. Encounter wild pokemon across Gen I-V, 
 | :---: | :---: |
 | <img src="zine1.png" alt="Zine Cover 1" width="380"> | <img src="zine2.png" alt="Zine Cover 2" width="380"> |
 
+
+<p align="center">
+  <a href="https://lapse.hackclub.com/timelapse/rKIjt5oKceOS">Lapse link for the zine-making timelapse.</a>
+</p>
 ---
 
 ## Running Locally
