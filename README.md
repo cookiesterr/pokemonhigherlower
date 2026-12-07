@@ -1,2 +1,65 @@
-# pokemonhigherorlower
-higher or lower but for pokemon  stats
+# Pokémon Higher Lower
+
+<p align="center">
+  <img src="pokemonhigherlowerlogo.png" alt="Pokémon Higher Lower" width="650">
+</p>
+
+Higher or Lower, but for Pokemon stats!. Encounter wild pokemon across Gen I-V, guess whether their base stats beat your pokemon's, and catch them to build a streak.
+**[Play Live](https://cookiesterr.github.io/pokemonhigherlower/)**
+
+---
+
+## Gameplay
+
+1. Each round selects a random base stat (`HP`, `ATTACK`, `DEFENSE`, `SP. ATK`, `SP. DEF`, or `SPEED`) and reveals your active Pokemon's value.
+2. Guess whether the wild pokemon has a **HIGHER** or **LOWER** base stat.
+3. Keep guessing correctly to build your streak.
+
+---
+
+## Features
+
+- Uses the Pokemon API to pull data such as base stats, sprites and cries.
+- Saves your best streak locally.
+
+---
+
+## Screenshots
+
+| Title Screen | Battle Arena |
+| :---: | :---: |
+| <img src="titlescreen.jp" alt="Title Screen" width="400"> | <img src="battlescreen.png" alt="Battle Arena" width="400"> |
+
+---
+
+## Zine Covers
+
+| Cover Vol. 1 | Cover Vol. 2 |
+| :---: | :---: |
+| <img src="zine1.png" alt="Zine Cover 1" width="380"> | <img src="zine2.png" alt="Zine Cover 2" width="380"> |
+
+---
+
+## Running Locally
+
+1. Clone or download this repository.
+2. Open `index.html` directly in any modern browser
+3. Play along!
+
+---
+
+## AI Declaration
+
+AI was used to troubleshoot and debug this website and some feature recommendations and figuring out markdown in order to write this readme(although all the content was written by me).
+
+## Credits
+
+- **Pokémon Data, Sprites & Cries:** [PokéAPI](https://pokeapi.co/)
+- **Music & Sound Effects:** [Pixabay](https://pixabay.com/)
+
+---
+
+### Intellectual Property Disclaimer
+This is a **non-commercial fan project** created strictly for educational and portfolio purposes.
+- **Pokémon**, the Pokémon logo, character names, sprites, and cries are trademarks and copyrights of **Nintendo**, **Creatures Inc.**, and **GAME FREAK inc.**
+- Background music and sound effects belong to their respective creators on **Pixabay**.
