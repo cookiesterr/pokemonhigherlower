@@ -23,6 +23,8 @@ const ui = {
   startModal: $("start-modal"),
   startBest: $("start-best"),
   pokeball: $("pokeball"),
+  leftCaughtIcon:$("left-caught-icon"),
+  rightCaughtIcon: $("right-caught-icon"),
   rightBox: document.querySelector(".right-panel .status-box")
 };
 
@@ -34,6 +36,100 @@ let highScore = Number(localStorage.getItem("pokeRetroHigh")) || 0;
 ui.highScore.innerText = highScore;
 ui.startBest.innerText = highScore;
 let isLocked = false;
+
+const dexKey = "pokeRetroDex";
+const catalogKey="pokeRetroCatalog"
+const maxMon = 649;
+
+let dex = loadDex();
+let catalog = [];
+
+function loadDex() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(dexKey));
+    if (parsed && typeof parsed.entries === "object") return parsed;
+  } catch (e) {}
+  return {entries: {}};
+}
+
+function saveDex() {
+  localStorage.setItem(dexKey, JSON.stringify(dex));
+}
+
+function logMon(mon, statIndex, isCaught = false) {
+  if(!mon || mon.id < 1 || mon.id>maxMon)return;
+
+  const key= String(mon.id);
+  const entry=dex.entries[key] || {
+    id: mon.id,
+    name: mon.name,
+    types: mon.types || [],
+    seen: 0,
+    caught: 0,
+    unlockedStats: [false, false, false, false, false, false],
+  };
+
+  if (mon.types?.length) entry.types = mon.types;
+
+  if(isCaught) {
+    entry.caught += 1;
+    if (entry.seen < entry.caught) entry.seen=entry.caught;
+    entry.unlockedStats = [true, true, true, true, true, true];
+  } else {
+    entry.seen +=1;
+    if(typeof statIndex === "number") entry.unlockedStats[statIndex] = true;
+  }
+
+  dex.entries[key] = entry;
+  saveDex();
+}
+
+function syncBallIcon (iconEl, mon, isNewCounter = false, justCaught = false) {
+  const entry = dex.entries[String(mon.id)];
+
+  if (entry && entry.caught >0) {
+    iconEl.classList.remove("hidden", "seen-only", "just-caught");
+    iconEl.title ="Caught in Pokedex";
+    if (justCaught) {
+      void iconEl.offsetWidth;
+      iconEl.classList.add("just-caught");
+    }
+    return;
+  }
+
+  const priorSeen = entry ? entry.seen - (isNewCounter ? 1 : 0) : 0;
+  if(priorSeen > 0) {
+    iconEl.classList.remove ("hidden", "just-caught");
+    iconEl.classList.add ("seen-only");
+    iconEl.title = "Seen in Pokedex";
+  } else {
+    iconEl.classList.add("hidden");
+    iconEl.classList.remove("seen-only", "just-caught");
+  }
+}
+
+async function loadCatalog() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(catalogKey));
+    if (Array.isArray(parsed) && parsed.length === maxMon) {
+      catalog=parsed;
+      return;
+    }
+  } catch (e) {}
+
+  try {
+    const res=await fetch(`https://pokeapi.co/api/v2/pokemon?limit=${maxMon}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    catalog = data.results.map((item, idx) => ({
+      id: idx +1,
+      name: item.name.replace("-", ""),
+    }));
+    localStorage.setItem(catalogKey, JSON.stringify(catalog));
+  } catch (e) {}
+}
+
+loadCatalog();
 
 const titleMusic = new Audio("phltitlescreen.mp3");
 titleMusic.loop = true;
@@ -81,7 +177,7 @@ async function fetchRandomPokemon(retries = 3) {
     const timeoutId = setTimeout(()=> controller.abort(), 3500);
 
     try {
-      const id = Math.floor(Math.random()*649)+1;
+      const id = Math.floor(Math.random()*maxMon)+1;
       const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`, {
         signal: controller.signal,
       });
@@ -94,7 +190,9 @@ async function fetchRandomPokemon(retries = 3) {
       await preloadImage(spriteUrl);
 
       return {
+        id: data.id,
         name: data.name.replace("-",""),
+        types: data.types.map((t)=>t.type.name),
         sprite: spriteUrl,
         stats: data.stats.map((s) => s.base_stat),
         cry: data.cries?.latest || null,
@@ -130,11 +228,13 @@ function updateUI() {
   ui.statName.innerText = statLabel;
 
   ui.leftName.innerText = leftMon.name;
+  syncBallIcon(ui.leftCaughtIcon, leftMon, false, false);
   ui.leftImg.src = leftMon.sprite;
   ui.leftStatLabel.innerText = `BASE ${statLabel}`;
   ui.leftVal.innerText = leftMon.stats[currentStatIndex];
 
   ui.rightName.innerText = rightMon.name;
+  syncBallIcon(ui.rightCaughtIcon, rightMon, true, false);
   ui.rightImg.src = rightMon.sprite;
   ui.rightStatLabel.innerText = `BASE ${statLabel}`;
 
@@ -163,6 +263,8 @@ async function initGame() {
   leftMon = await fetchRandomPokemon();
   rightMon = await fetchRandomPokemon();
   pickRandomStat();
+  logMon(leftMon, currentStatIndex, false);
+  logMon(rightMon, currentStatIndex, false);
   updateUI();
   isLocked = false;
 }
@@ -193,6 +295,7 @@ async function makeGuess(choice) {
     ui.highScore.innerText = highScore;
     ui.startBest.innerText = highScore;
   }
+  logMon(rightMon, currentStatIndex, true);
   await playCatchSequence();
   } else {
     gameMusic.pause();
@@ -227,6 +330,7 @@ async function playCatchSequence() {
 
   ui.pokeball.classList.add("caught");
   ui.dialogue.innerText = `GOTCHA! ${caughtName} was caught!`;
+  syncBallIcon(ui.rightCaughtIcon, rightMon, false, true);
   await wait(900);
 
   const nextChallenger=await nextChallengerPromise;
@@ -237,6 +341,7 @@ async function playCatchSequence() {
   leftMon=rightMon;
   rightMon=nextChallenger;
   pickRandomStat();
+  logMon(rightMon, currentStatIndex, false);
 
   const nextStatLabel = STAT_NAMES[currentStatIndex];
   ui.statName.innerText=nextStatLabel;
