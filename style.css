@@ -101,8 +101,10 @@ body {
   image-rendering: crisp-edges;
 }
 
-.caught-ball-icon.seen-only {
-  filter: grayscale(100%) brightness(0.85);
+.seen-only {
+  filter: grayscale(100%);
+  opacity: 0.6;
+
 }
 
 .caught-ball-icon.just-caught {
@@ -565,8 +567,8 @@ opacity: 0.85;
 }
 
 .led-red{background-color: #ef4444;}
-.led-red{background-color: #facc15;}
-.led-red{background-color: #22c55e;}
+.led-yellow{background-color: #facc15;}
+.led-green{background-color: #22c55e;}
 
 .dex-progress {
   color: #facc15;
