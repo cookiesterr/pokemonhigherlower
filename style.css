@@ -784,14 +784,105 @@ opacity: 0.85;
   opacity: 0.72;
 }
 
-.dex-encounter-info {
-  background-color: #e5e5e5;
-  border: 3px solid #181818;
-  padding: 12px;
-  font-size: 0.65rem;
-  line-height: 1.6;
-  color: #181818;
-  text-align: center;
+
+
+.dex-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
 
+.dex-cry-btn {
+  background-color: #181818;
+  color: #facc15;
+  border: 2px solid #181818;
+  padding: 5px 8px;
+  font-size: 0.54rem;
+  cursor: pointer;
+}
 
+.dex-cry-btn:hover {
+  background-color: #facc15;
+  color: #181818;
+}
+
+.dex-detail-types {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 16px;
+}
+
+.dex-type-sprite {
+  height: 16px;
+  width: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.dex-type-pill {
+  background-color: #525252;
+  color: #f8f8f8;
+  border: 2px solid #181818;
+  padding: 2px 6px;
+  font-size: 0.5rem;
+  text-transform: uppercase;
+}
+
+.dex-flavor-text {
+  background-color:#ffffff;
+  border: 3px solid #181818;
+  padding: 10px 12px;
+  font-size: 0.58rem;
+  line-height: 1.75;
+  color: #181818;
+  min-height: 68px;
+}
+
+.dex-stats-box {
+  background-color: #ffffff;
+  border: 3px solid #181818;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dex-stat-row {
+  display: grid;
+  grid-template-columns: 64px 36px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.56rem;
+  color: #181818;
+}
+
+.dex-stat-label {
+  color: #525252;
+}
+
+.dex-stat-val {
+  text-align: right;
+}
+
+.dex-stat-track {
+  height: 10px;
+  background-color: #e5e5e5;
+  border: 2px solid #181818;
+  overflow: hidden;
+}
+
+.dex-stat-fill {
+  height: 100%;
+  background-color: #22c55e;
+  transition: width 0.2s ease;
+}
+
+.dex-stat-fill.low {
+  background-color: #ef4444;
+}
+
+.dex-stat-fill.mid {
+  background-color: #eab308;
+}

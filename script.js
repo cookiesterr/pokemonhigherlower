@@ -42,6 +42,12 @@ const catalogKey="pokeRetroCatalog"
 const maxMon = 649;
 const ballIcon="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png";
 
+const typeIds = {
+  normal: 1, fighting: 2, flying: 3, poison: 4, ground: 5, rock: 6, bug: 7, ghost: 8, steel: 9, fire: 10, water: 11, grass: 12, electric: 13, psychic: 14, ice: 15, dragon: 16, dark: 17,
+};
+
+const DEX_STAT_LABELS = ["HP", "ATK", "DEF", "SP.ATK", "SP.DEF", "SPD"];
+
 let dexFilter="all";
 let selectedDexId=1;
 
@@ -85,6 +91,8 @@ function logMon(mon, statIndex, isCaught = false) {
   };
 
   if (mon.types?.length) entry.types = mon.types;
+  if (mon.stats?.length) entry.stats = mon.stats;
+  if (mon.cry) entry.cry = mon.cry;
 
   if(isCaught) {
     entry.caught += 1;
@@ -138,7 +146,7 @@ async function loadCatalog() {
     const data = await res.json();
     catalog = data.results.map((item, idx) => ({
       id: idx +1,
-      name: item.name.replace("-", ""),
+      name: item.name.replace("-", " "),
     }));
     localStorage.setItem(catalogKey, JSON.stringify(catalog));
   } catch (e) {}
@@ -206,7 +214,7 @@ async function fetchRandomPokemon(retries = 3) {
 
       return {
         id: data.id,
-        name: data.name.replace("-",""),
+        name: data.name.replace("-"," "),
         types: data.types.map((t)=>t.type.name),
         sprite: spriteUrl,
         stats: data.stats.map((s) => s.base_stat),
@@ -445,8 +453,9 @@ function renderDexList() {
     if (dexFilter==="seen" && !isSeen) return false;
 
     if (query) {
-      const matchesNum=padDexId(item.id).includes(query) || String(item.id) === query;
-      const matchesName= isSeen && item.name.toLowerCase().inclueds(query);
+      const cleanNum = query.replace(/^#/,"");
+      const matchesNum=padDexId(item.id).includes(cleanNum) || String(item.id) === cleanNum;
+      const matchesName= isSeen && item.name.toLowerCase().includes(query);
       return matchesNum || matchesName;
     }
     return true;
@@ -490,6 +499,107 @@ function renderDexList() {
   .join("");
 }
 
+function playDexCry() {
+  const entry=dex.entries[String(selectedDexId)];
+  if(!entry || entry.seen < 1) return;
+  const cryUrl =
+  entry.cry || `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${selectedDexId}.ogg`;
+  const audio = new Audio(cryUrl);
+  audio.volume = 0.4;
+  audio.play().catch(()=>{});
+}
+
+function renderDexTypes(types, isSeen) {
+  const container = $("dex-detail-types");
+  if (!isSeen || !types || !types.length) {
+    container.innerHTML = "";
+    return;
+  }
+
+  container.innerHTML = types
+  .map((type)=>{
+    const typeId = typeIds[type];
+    if (!typeId) {
+      return `<span class="dex-type-pill">${type}</span>`;
+    }
+    const url = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-v/black-white/${typeId}.png`;
+    return `<img class="dex-type-sprite" src="${url}" alt="${type}" title="${type.toUpperCase()}">`;
+  })
+  .join("");
+}
+
+function renderDexStats(entry) {
+  const box = $("dex-stats-box");
+  const isSeen = entry && entry.seen > 0;
+
+  box.innerHTML = DEX_STAT_LABELS.map((label, idx)=> {
+    const unlocked = isSeen && entry.unlockedStats?.[idx] && Array.isArray(entry.stats);
+    const val = unlocked ? entry.stats[idx] : null;
+    const pct = val !== null ? Math.min(100, Math.round((val/180)*100)) : 0;
+    const tier = val !== null && val < 60 ? "low" : val !== null && val < 95 ? "mid" : "";
+
+    return `
+      <div class="dex-stats-row">
+      <span class="dex-stat-label">${label}</span>
+      <span class="dex-stat-val">${val !== null ? val : "???"}</span>
+      <div class="dex-stat-track">
+      <div class="dex-stat-fill ${tier}" style="width: ${pct}%"></div>
+      </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function fetchDexSpeciesData(id) {
+  const key = String(id);
+  const entry = dex.entries[key];
+  if (!entry || entry.seen < 1) return;
+
+  let changed= false;
+
+  if (!entry.stats || !entry.types?.length) {
+    try {
+      const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+      if (res.ok) {
+        const data = await res.json();
+        entry.types = data.types.map((t)=>t.type.name);
+        entry.stats = data.stats.map((s)=>s.base_stat);
+        if (data.cries?.latest) entry.cry = data.cries.latest;
+        changed = true;
+      }
+    } catch (e) {}
+  }
+
+  if (!entry.flavor) {
+    try {
+      const res = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${id}`);
+      if (res.ok) {
+        const species = await res.json();
+        const enEntry = 
+        species.flavor_text_entries.find(
+          (f) => f.language.name === "en" && (f.version.name === "black" || f.version.name === "white")
+        ) || species.flavor_text_entries.find((f)=>f.language.name === "en");
+
+        if (enEntry) {
+          entry.flavor = enEntry.flavor_text.replace(/[\f\n\r]+/g, " ").trim();a
+          changed = true;
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (changed) {
+    dex.entries[key] = entry;
+    saveDex();
+  }
+
+  if(selectedDexId === id) {
+    renderDexTypes(entry.types, true);
+    renderDexStats(entry);
+    $("dex-flavor-text").innerText = entry.flavor || "NO POKEDEX ENTRY AVAILABLE.";
+  }
+}
+
 function selectedDexEntry(id) {
   selectedDexId = id;
   document.querySelectorAll(".dex-row").forEach((row)=> {
@@ -503,6 +613,9 @@ function selectedDexEntry(id) {
 
   $("dex-detail-id").innerText = `#${padDexId(id)}`;
   $("dex-detail-name").innerText = isSeen ? item.name : "???";
+
+  const cryBtn = $("dex-cry-btn");
+  cryBtn.classList.toggle("hidden", !isSeen);
 
   const spriteEl = $("dex-detail-sprite");
   spriteEl.onerror = () => {
@@ -522,7 +635,17 @@ function selectedDexEntry(id) {
     ballEl.classList.add("hidden");
   }
 
-  $("dex-encounter-info").innerText = isSeen
-  ? `SEEN: ${entry.seen}   |   CAUGHT: ${entry.caught}`
-  :"DATA NOT REGISTERED";
+  
+
+  renderDexTypes(entry?.types, isSeen);
+  renderDexStats(entry);
+
+  if (!isSeen) {
+    $("dex-flavor-text").innerText = "ENCOUNTER THIS POKEMON IN BATTLE TO UNLOCK POKEDEX DATA.";
+  } else if (entry.flavor) {
+    $("dex-flavor-text").innerText = entry.flavor;
+  } else {
+    $("dex-flavor-text").innerText = "LOADING POKEDEX DATA...";
+    fetchDexSpeciesData(id);
+  }
 }
