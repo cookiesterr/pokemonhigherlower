@@ -109,6 +109,10 @@
        <div class = "ember-horizon"></div>
     </div>
     <div class="bottom-stage">
+      <button class="title-dex-btn" onclick="openDex()" title = "Open Pokedex">
+        <img src="pokedexwbg.png" alt="Pokedex" class="title-dex-sprite">
+        <span id="title-dex-count" class="title-dex-count">0/649</span>
+      </button>
       <button class="press-start-btn" onclick="startGame()">PRESS START</button>
       <p class="title-footer">BEST STREAK: <span id="start-best">0</span></p>
     </div>
@@ -122,6 +126,63 @@
       <button class="retro-btn" onclick="initGame()">PLAY AGAIN</button>
     </div>
   </div>
+
+  <div id="pokedex-modal" class="pokedex-backdrop hidden" onclick="onDexBackdrop(event)">
+    <div class="pokedex-drawer">
+      <div class="pokedex-topbar">
+        <div class="pokedex-leds">
+          <span class="led-lens"></span>
+          <span class="led-dot led-red"></span>
+          <span class="led-dot led-yellow"></span>
+          <span class="led-dot led-green"></span>
+        </div>
+        <span id="dex-progress" class="dex-progress">CAUGHT: 0/649</span>
+        <div class="pokedex-controls">
+          <button class="dex-close-btn" onclick="closeDex()">X</button>
+        </div>
+      </div>
+
+      <div class="pokedex-body">
+        <div class="pokedex-roster-pane">
+          <input
+           id="dex-search"
+           class="dex-search-input"
+           type="text"
+           placeholder="SEARCH POKEMON..."
+           oninput="renderDexList()"
+          >
+          <div class="dex-filter-row">
+            <button class="dex-filter-btn active" data-filter="all" onclick="setDexFilter('all')">ALL</button>
+            <button class="dex-filter-btn" data-filter="caught" onclick="setDexFilter('caught')">CAUGHT</button>
+            <button class="dex-filter-btn" data-filter="seen" onclick="setDexFilter('seen')">SEEN</button>
+          </div>
+          <div id="dex-list" class="dex-list"></div>
+        </div>
+
+        <div class="pokedex-inspector-pane">
+          <div class="dex-inspector-header">
+            <div>
+              <span id="dex-detail-id" class="dex-detail-id">#001</span>
+              <h3 id="dex-detail-name" class="dex-detail-name">???</h3>
+            </div>
+          </div>
+
+          <div class="dex-viewport">
+            <img
+             id="dex-status-ball"
+             class="caught-ball-icon hidden"
+             src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png"
+             alt="Status"
+            >
+            <img id="dex-detail-sprite" class="dex-detail-sprite silhouette" src="" alt="Pokemon">
+          </div>
+
+          <p id="dex=encounter-info" class="dex-encounter-info">DATA NOT REGISTERED</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>
