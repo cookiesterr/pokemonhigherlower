@@ -119,11 +119,30 @@
   </div> 
 
   <div id="gameover-modal" class="modal-backdrop hidden">
-    <div class="modal-card retro-box">
+    <div class="gameover-card">
+      <div class="gameover-banner">
       <h2>YOU BLACKED OUT!</h2>
-      <p id="gameover-msg">--- had higher stats.</p>
-      <p class="final-streak">FINAL STREAK: <span id="final-score">0</span></p>
-      <button class="retro-btn" onclick="initGame()">PLAY AGAIN</button>
+    </div>
+    
+      <div class="gameover-body">
+        <div class="gameover-stats-grid">
+          <div class="gameover-stat-box">
+            <span class="gameover-stat-label">STREAK</span>
+            <span id="final-score" class="gameover-stat-val">0</span>
+          </div>
+          <div class="gameover-stat-box">
+            <span class="gameover-stat-label">BEST</span>
+            <span id="gameover-best" class="gameover-stat-val best">0</span>
+          </div>
+        </div>
+
+        <button class="gameover-btn play-again" onclick="initGame()">PLAY AGAIN</button>
+
+        <div class="gameover-sub-actions">
+          <button class="gameover-btn pokedex" onclick="openDex()">POKÉDEX</button>
+          <button class="gameover-btn home" onclick="goHome()">HOME</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -186,7 +205,7 @@
           </div>
 
           
-          <p id="dex-flavor-text" class="dex-flaovr-text">ENCOUNTER THIS POKEMON IN BATTLE TO UNLOCK POKEDEX DATA.</p>
+          <p id="dex-flavor-text" class="dex-flavor-text">ENCOUNTER THIS POKEMON IN BATTLE TO UNLOCK POKEDEX DATA.</p>
 
           <div id="dex-stats-box" class="dex-stats-box"></div>
           <div class="dex-bst-row">

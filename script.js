@@ -327,9 +327,12 @@ async function makeGuess(choice) {
     `Not very effective... ${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel}.`;
 
   await wait(1400);
-  ui.modalMsg.innerText = 
-   `${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel} vs ${leftMon.name.toUpperCase()}'s ${leftVal}.`;
-  ui.finalScore.innerText = score;
+  if (ui.modalMsg) {
+    ui.modalMsg.innerText = 
+   `${rightMon.name.toUpperCase()} had ${rightVal} ${statLabel} vs ${leftMon.name.toUpperCase()}'s ${leftVal}.`;}
+  if(ui.finalScore) ui.finalScore.innerText = score;
+  const bestEl = $("gameover-best");
+  if (bestEl) bestEl.innerText = highScore;
   ui.modal.classList.remove("hidden");
   isLocked = false;
   }
