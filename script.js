@@ -399,6 +399,19 @@ function startGame() {
   initGame();
 }
 
+function goHome() {
+  $("gameover-modal")?.classList.add("hidden");
+  $("pokedex-modal")?.classList.add("hidden");
+  if (ui.startBest) ui.startBest.innerText = highScore;
+  updateDexCount();
+  $("start-modal")?.classList.remove("hidden");
+
+  gameMusic.pause();
+  gameMusic.currentTime = 0;
+  titleMusic.currentTime  = 0;
+  titleMusic.play().catch(()=>{});
+}
+
 function padDexId(id) {
   return String(id).padStart(3, "0");
 }
@@ -416,10 +429,14 @@ async function openDex(targetId=null) {
   updateDexCount();
 
   if (targetId) {
-    selectedDexId = targetId;
+    selectedDexId = Number(targetId);
   } else {
-    const firstLogged = Object.values(dex.entries).sort((a,b)=> a.id-b.id)[0];
-    selectedDexId = firstLogged ? firstLogged.id : 1;
+    const loggedIds = Object.entries(dex.entries)
+    .filter(([, e])=>e && (e.seen > 0 || e.caught > 0))
+    .map(([key, e])=> Number(e.id || key))
+    .filter((id)=>Number.isFinite(id)&& id>0)
+    .sort((a,b)=> a - b);
+    selectedDexId=loggedIds.length ? loggedIds[0] : 1;
   }
 
   renderDexList();
@@ -568,10 +585,21 @@ function renderDexStats(entry) {
 
 async function fetchDexSpeciesData(id) {
   const key = String(id);
-  const entry = dex.entries[key] || {seen: 0, caught: 0, unlockedStats: []};
+  const catalogItem = catalog.find((m)=>m.id === id);
+  const entry = dex.entries[key] || {
+    id,
+    name: catalogItem?.name || "",
+    seen: 0,
+    caught: 0,
+    unlockedStats: [false, false, false, false, false, false],
+  };
   if (!studyMode && entry.seen < 1) return;
 
   let changed= false;
+  if (!entry.id) {
+    entry.id = id;
+    changed = true;
+  }
 
   if (!entry.stats || !entry.types?.length) {
     try {
@@ -621,6 +649,7 @@ async function fetchDexSpeciesData(id) {
 }
 
 function selectedDexEntry(id) {
+  id = Number(id) || 1;
   selectedDexId = id;
   document.querySelectorAll(".dex-row").forEach((row)=> {
     row.classList.toggle("selected", Number(row.dataset.id) ===id);
