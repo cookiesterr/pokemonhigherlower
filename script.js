@@ -40,9 +40,15 @@ let isLocked = false;
 const dexKey = "pokeRetroDex";
 const catalogKey="pokeRetroCatalog"
 const maxMon = 649;
+const ballIcon="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png";
+
+let dexFilter="all";
+let selectedDexId=1;
 
 let dex = loadDex();
 let catalog = [];
+
+updateDexCount();
 
 function loadDex() {
   try {
@@ -54,6 +60,15 @@ function loadDex() {
 
 function saveDex() {
   localStorage.setItem(dexKey, JSON.stringify(dex));
+  updateDexCount();
+}
+
+function updateDexCount() {
+  const caughtCount= Object.values(dex.entries).filter((e)=>e.caught>0).length;
+  const titleCount= $("title-dex-count");
+  const drawerProgress=$("dex-progress");
+  if (titleCount) titleCount.innerText = `${caughtCount}/${maxMon}`;
+  if (drawerProgress) drawerProgress.innerText = `CAUGHT: ${caughtCount}/${maxMon}`;
 }
 
 function logMon(mon, statIndex, isCaught = false) {
@@ -371,4 +386,143 @@ function startGame() {
 
   ui.startModal.classList.add("hidden");
   initGame();
+}
+
+function padDexId(id) {
+  return String(id).padStart(3, "0");
+}
+
+function getDexSpriteUrl(id) {
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${id}.gif`;
+}
+
+function getStaticSpriteUrl(id) {
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+}
+
+async function openDex(targetId=null) {
+  if (!catalog.length) await loadCatalog();
+  updateDexCount();
+
+  if (targetId) {
+    selectedDexId = targetId;
+  } else {
+    const firstLogged = Object.values(dex.entries).sort((a,b)=> a.id-b.id)[0];
+    selectedDexId = firstLogged ? firstLogged.id : 1;
+  }
+
+  renderDexList();
+  selectedDexEntry(selectedDexId);
+  $("pokedex-modal").classList.remove("hidden");
+}
+
+function closeDex() {
+  $("pokedex-modal").classList.add("hidden");
+}
+
+function onDexBackdrop(e) {
+  if (e.target.id === "pokedex-modal") closeDex();
+}
+
+function setDexFilter(filter) {
+  dexFilter = filter;
+  document.querySelectorAll(".dex-filter-btn").forEach((btn)=> {
+    btn.classList.toggle("active", btn.dataset.filter === filter);
+  });
+  renderDexList();
+}
+
+function renderDexList() {
+  const listEl = $("dex-list");
+  const query = ($("dex-search")?.value || "").trim().toLowerCase();
+
+  const filtered=catalog.filter((item)=> {
+    const entry= dex.entries[String(item.id)];
+    const isCaught = entry && entry.caught>0;
+    const isSeen = entry && entry.seen >0;
+
+    if (dexFilter==="caught" && !isCaught) return false;
+    if (dexFilter==="seen" && !isSeen) return false;
+
+    if (query) {
+      const matchesNum=padDexId(item.id).includes(query) || String(item.id) === query;
+      const matchesName= isSeen && item.name.toLowerCase().inclueds(query);
+      return matchesNum || matchesName;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<p class="dex-empty-msg">NO POKEMON FOUND.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered
+  .map((item)=> {
+    const entry=dex.entries[String(item.id)];
+    const isCaught= entry && entry.caught >0;
+    const isSeen = entry && entry.seen >0;
+    const displayName = isSeen ? item.name : "???";
+    const ballHtml=isCaught
+    ? `<img class="dex-row-ball" src="${ballIcon}" alt="Caught">`
+    : isSeen
+    ? `<img class="dex-row-ball seen-only" src="${ballIcon}" alt="Seen">`
+    : "";
+
+    return `
+      <button
+      class="dex-row ${item.id === selectedDexId ? "selected" : ""}"
+      data-id="${item.id}"
+      onclick="selectedDexEntry(${item.id})"
+      >
+      <span class="dex-row-num">#${padDexId(item.id)}</span>
+      <img
+      class="dex-row-sprite ${isSeen ? "" : "silhouette"}"
+      src="${getStaticSpriteUrl(item.id)}"
+      alt="${displayName}"
+      loading="lazy"
+      >
+      <span class="dex-row-name">${displayName}</span>
+      ${ballHtml}
+      </button>
+    `;
+  })
+  .join("");
+}
+
+function selectedDexEntry(id) {
+  selectedDexId = id;
+  document.querySelectorAll(".dex-row").forEach((row)=> {
+    row.classList.toggle("selected", Number(row.dataset.id) ===id);
+  });
+
+  const item= catalog.find((m)=> m.id === id) || {id, name: "???"};
+  const entry= dex.entries[String(id)];
+  const isCaught = entry && entry.caught >0;
+  const isSeen = entry && entry.seen>0;
+
+  $("dex-detail-id").innerText = `#${padDexId(id)}`;
+  $("dex-detail-name").innerText = isSeen ? item.name : "???";
+
+  const spriteEl = $("dex-detail-sprite");
+  spriteEl.onerror = () => {
+    spriteEl.onerror=null;
+    spriteEl.src= getStaticSpriteUrl(id);
+  };
+  spriteEl.src=getDexSpriteUrl(id);
+  spriteEl.classList.toggle("silhouette", !isSeen);
+
+  const ballEl = $("dex-status-ball");
+  if (isCaught) {
+    ballEl.classList.remove("hidden", "seen-only");
+  } else if (isSeen) {
+    ballEl.classList.remove("hidden");
+    ballEl.classList.add("seen-only");
+  } else {
+    ballEl.classList.add("hidden");
+  }
+
+  $("dex-encounter-info").innerText = isSeen
+  ? `SEEN: ${entry.seen}   |   CAUGHT: ${entry.caught}`
+  :"DATA NOT REGISTERED";
 }
