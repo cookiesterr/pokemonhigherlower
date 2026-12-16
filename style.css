@@ -886,3 +886,54 @@ opacity: 0.85;
 .dex-stat-fill.mid {
   background-color: #eab308;
 }
+
+.dex-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dex-caught-badge {
+  background-color: #181818;
+  color: #facc15;
+  border: 2px solid #181818;
+  padding: 6px 10px;
+  font-size: 0.62rem;
+}
+
+.dex-header-btn {
+  background-color: #181818;
+  color: #f8f8f8;
+  border: 2px solid #181818;
+  padding: 6px 10px;
+  font-size: 0.58rem;
+  cursor: pointer;
+}
+
+.dex-header-btn:hover {
+  background-color: #facc15;
+  color: #181818;
+}
+
+.dex-header-btn.active {
+  background-color: #facc15;
+  color: #181818;
+}
+
+.dex-reset-btn {
+  background-color: #991b1b;
+}
+
+.dex-reset-btn:hover {
+  background-color: #b91c1c;
+}
+
+.dex-bst-row {
+  border-top: 2px dashed #181818;
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.66rem;
+  color: #181818;
+}

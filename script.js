@@ -447,7 +447,7 @@ function renderDexList() {
   const filtered=catalog.filter((item)=> {
     const entry= dex.entries[String(item.id)];
     const isCaught = entry && entry.caught>0;
-    const isSeen = entry && entry.seen >0;
+    const isSeen = studyMode || (entry && entry.seen >0);
 
     if (dexFilter==="caught" && !isCaught) return false;
     if (dexFilter==="seen" && !isSeen) return false;
@@ -470,7 +470,7 @@ function renderDexList() {
   .map((item)=> {
     const entry=dex.entries[String(item.id)];
     const isCaught= entry && entry.caught >0;
-    const isSeen = entry && entry.seen >0;
+    const isSeen = studyMode || (entry && entry.seen >0);
     const displayName = isSeen ? item.name : "???";
     const ballHtml=isCaught
     ? `<img class="dex-row-ball" src="${ballIcon}" alt="Caught">`
@@ -501,7 +501,7 @@ function renderDexList() {
 
 function playDexCry() {
   const entry=dex.entries[String(selectedDexId)];
-  if(!entry || entry.seen < 1) return;
+  if(!studyMode && (!entry || entry.seen < 1)) return;
   const cryUrl =
   entry.cry || `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${selectedDexId}.ogg`;
   const audio = new Audio(cryUrl);
@@ -530,11 +530,20 @@ function renderDexTypes(types, isSeen) {
 
 function renderDexStats(entry) {
   const box = $("dex-stats-box");
-  const isSeen = entry && entry.seen > 0;
+  const isSeen = studyMode || (entry && entry.seen > 0);
+  let allUnlocked = true;
+  let total=0;
 
   box.innerHTML = DEX_STAT_LABELS.map((label, idx)=> {
-    const unlocked = isSeen && entry.unlockedStats?.[idx] && Array.isArray(entry.stats);
+    const unlocked = isSeen && Array.isArray(entry?.stats) && (studyMode || entry.unlockedStats?.[idx]);
     const val = unlocked ? entry.stats[idx] : null;
+
+    if (val !== null) {
+      total += val;
+    } else {
+      allUnlocked = false;
+    }
+
     const pct = val !== null ? Math.min(100, Math.round((val/180)*100)) : 0;
     const tier = val !== null && val < 60 ? "low" : val !== null && val < 95 ? "mid" : "";
 
@@ -548,12 +557,14 @@ function renderDexStats(entry) {
       </div>
     `;
   }).join("");
+
+  $("dex-bst-val").innerText = allUnlocked && Array.isArray(entry?.stats) ? total : "???";
 }
 
 async function fetchDexSpeciesData(id) {
   const key = String(id);
   const entry = dex.entries[key];
-  if (!entry || entry.seen < 1) return;
+  if (!studyMode && entry.seen < 1) return;
 
   let changed= false;
 
@@ -609,7 +620,7 @@ function selectedDexEntry(id) {
   const item= catalog.find((m)=> m.id === id) || {id, name: "???"};
   const entry= dex.entries[String(id)];
   const isCaught = entry && entry.caught >0;
-  const isSeen = entry && entry.seen>0;
+  const isSeen = studyMode || (entry && entry.seen >0);
 
   $("dex-detail-id").innerText = `#${padDexId(id)}`;
   $("dex-detail-name").innerText = isSeen ? item.name : "???";
@@ -648,4 +659,24 @@ function selectedDexEntry(id) {
     $("dex-flavor-text").innerText = "LOADING POKEDEX DATA...";
     fetchDexSpeciesData(id);
   }
+}
+
+let studyMode = false;
+
+function toggleStudyMode() {
+  studyMode = !studyMode;
+  const btn = $("dex-study-btn");
+  btn.innerText = studyMode ? "STUDY: ON" : "STUDY: OFF";
+  btn.classList.toggle("active", studyMode);
+  renderDexList();
+  selectedDexEntry(selectDexId);
+}
+
+function resetDexData() {
+  if (!confirm("Reset all progress? This cannot be undone.")) return;
+  dex= {entries: {} };
+  saveDex();
+  updateDexCount();
+  renderDexList();
+  selectedDexEntry(selectedDexId);
 }

@@ -138,6 +138,9 @@
         </div>
         <span id="dex-progress" class="dex-progress">CAUGHT: 0/649</span>
         <div class="pokedex-controls">
+          <span id="dex-caught-count" class="dex-caught-badge">0/649</span>
+          <button id="dex-study-btn" class="dex-header-btn" onclick="toggleStudyMode()">STUDY: OFF</button>
+          <button id="dex-reset-btn" class="dex-header-btn dex-reset-btn" onclick="resetDexData()">RESET</button>
           <button class="dex-close-btn" onclick="closeDex()">X</button>
         </div>
       </div>
@@ -187,6 +190,10 @@
           <p id="dex-flavor-text" class="dex-flaovr-text">ENCOUNTER THIS POKEMON IN BATTLE TO UNLOCK POKEDEX DATA.</p>
 
           <div id="dex-stats-box" class="dex-stats-box"></div>
+          <div class="dex-bst-row">
+            <span>BASE STAT TOTAL</span>
+            <span id="dex-bst-val">???</span>
+          </div>
         </div>
       </div>
     </div>
