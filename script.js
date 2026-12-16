@@ -661,7 +661,7 @@ function selectedDexEntry(id) {
 
   if (!isUnlocked) {
     $("dex-flavor-text").innerText = "ENCOUNTER THIS POKEMON IN BATTLE TO UNLOCK POKEDEX DATA.";
-  } else if (entry.flavor) {
+  } else if (entry?.flavor) {
     $("dex-flavor-text").innerText = entry.flavor;
   } else {
     $("dex-flavor-text").innerText = "LOADING POKEDEX DATA...";
@@ -677,7 +677,7 @@ function toggleStudyMode() {
   btn.innerText = studyMode ? "STUDY: ON" : "STUDY: OFF";
   btn.classList.toggle("active", studyMode);
   renderDexList();
-  selectedDexEntry(selectDexId);
+  selectedDexEntry(selectedDexId);
 }
 
 function resetDexData() {

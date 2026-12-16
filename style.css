@@ -750,7 +750,7 @@ opacity: 0.85;
 
 .dex-viewport {
   position: relative;
-  height: 122px;
+  height: 110px;
   background-color: #9bbc0f;
   background-image:
   linear-gradient(rgba(15,56,15,0.12) 1px, transparent 1px),
@@ -844,10 +844,10 @@ opacity: 0.85;
 .dex-stats-box {
   background-color: #ffffff;
   border: 3px solid #181818;
-  padding: 8px 10px;
+  padding: 6px 10px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .dex-stat-row {
