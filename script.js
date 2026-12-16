@@ -447,15 +447,16 @@ function renderDexList() {
   const filtered=catalog.filter((item)=> {
     const entry= dex.entries[String(item.id)];
     const isCaught = entry && entry.caught>0;
-    const isSeen = studyMode || (entry && entry.seen >0);
+    const hasBeenSeen = entry && entry.seen > 0;
+    const isUnlocked = studyMode || hasBeenSeen;
 
     if (dexFilter==="caught" && !isCaught) return false;
-    if (dexFilter==="seen" && !isSeen) return false;
+    if (dexFilter==="seen" && !hasBeenSeen) return false;
 
     if (query) {
       const cleanNum = query.replace(/^#/,"");
       const matchesNum=padDexId(item.id).includes(cleanNum) || String(item.id) === cleanNum;
-      const matchesName= isSeen && item.name.toLowerCase().includes(query);
+      const matchesName= isUnlocked && item.name.toLowerCase().includes(query);
       return matchesNum || matchesName;
     }
     return true;
@@ -470,11 +471,12 @@ function renderDexList() {
   .map((item)=> {
     const entry=dex.entries[String(item.id)];
     const isCaught= entry && entry.caught >0;
-    const isSeen = studyMode || (entry && entry.seen >0);
-    const displayName = isSeen ? item.name : "???";
+    const hasBeenSeen  = entry && entry.seen >0;
+    const isUnlocked  = studyMode || hasBeenSeen;
+    const displayName = isUnlocked ? item.name : "???";
     const ballHtml=isCaught
     ? `<img class="dex-row-ball" src="${ballIcon}" alt="Caught">`
-    : isSeen
+    : hasBeenSeen
     ? `<img class="dex-row-ball seen-only" src="${ballIcon}" alt="Seen">`
     : "";
 
@@ -486,7 +488,7 @@ function renderDexList() {
       >
       <span class="dex-row-num">#${padDexId(item.id)}</span>
       <img
-      class="dex-row-sprite ${isSeen ? "" : "silhouette"}"
+      class="dex-row-sprite ${isUnlocked ? "" : "silhouette"}"
       src="${getStaticSpriteUrl(item.id)}"
       alt="${displayName}"
       loading="lazy"
@@ -503,15 +505,15 @@ function playDexCry() {
   const entry=dex.entries[String(selectedDexId)];
   if(!studyMode && (!entry || entry.seen < 1)) return;
   const cryUrl =
-  entry.cry || `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${selectedDexId}.ogg`;
+  entry?.cry || `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${selectedDexId}.ogg`;
   const audio = new Audio(cryUrl);
   audio.volume = 0.4;
   audio.play().catch(()=>{});
 }
 
-function renderDexTypes(types, isSeen) {
+function renderDexTypes(types, isUnlocked) {
   const container = $("dex-detail-types");
-  if (!isSeen || !types || !types.length) {
+  if (!isUnlocked || !types || !types.length) {
     container.innerHTML = "";
     return;
   }
@@ -530,13 +532,13 @@ function renderDexTypes(types, isSeen) {
 
 function renderDexStats(entry) {
   const box = $("dex-stats-box");
-  const isSeen = studyMode || (entry && entry.seen > 0);
+  const isUnlocked = studyMode || (entry && entry.seen > 0);
   let allUnlocked = true;
   let total=0;
 
   box.innerHTML = DEX_STAT_LABELS.map((label, idx)=> {
-    const unlocked = isSeen && Array.isArray(entry?.stats) && (studyMode || entry.unlockedStats?.[idx]);
-    const val = unlocked ? entry.stats[idx] : null;
+    const statRevealed = isUnlocked && Array.isArray(entry?.stats) && (studyMode || entry.unlockedStats?.[idx]);
+    const val = statRevealed ? entry.stats[idx] : null;
 
     if (val !== null) {
       total += val;
@@ -563,7 +565,7 @@ function renderDexStats(entry) {
 
 async function fetchDexSpeciesData(id) {
   const key = String(id);
-  const entry = dex.entries[key];
+  const entry = dex.entries[key] || {seen: 0, caught: 0, unlockedStats: []};
   if (!studyMode && entry.seen < 1) return;
 
   let changed= false;
@@ -592,7 +594,11 @@ async function fetchDexSpeciesData(id) {
         ) || species.flavor_text_entries.find((f)=>f.language.name === "en");
 
         if (enEntry) {
-          entry.flavor = enEntry.flavor_text.replace(/[\f\n\r]+/g, " ").trim();a
+          entry.flavor = enEntry.flavor_text
+          .replace(/[\f\n\r]+/g, " ")
+          .replace(/[\f\n\r]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
           changed = true;
         }
       }
@@ -620,13 +626,15 @@ function selectedDexEntry(id) {
   const item= catalog.find((m)=> m.id === id) || {id, name: "???"};
   const entry= dex.entries[String(id)];
   const isCaught = entry && entry.caught >0;
-  const isSeen = studyMode || (entry && entry.seen >0);
+  const hasBeenSeen = entry && entry.seen >0;
+  const isUnlocked = studyMode || hasBeenSeen;
 
   $("dex-detail-id").innerText = `#${padDexId(id)}`;
-  $("dex-detail-name").innerText = isSeen ? item.name : "???";
+  $("dex-detail-name").innerText = isUnlocked ? item.name : "???";
+  $("dex-cry-btn").classList.toggle("hidden", !isUnlocked);
 
   const cryBtn = $("dex-cry-btn");
-  cryBtn.classList.toggle("hidden", !isSeen);
+  cryBtn.classList.toggle("hidden", !isUnlocked);
 
   const spriteEl = $("dex-detail-sprite");
   spriteEl.onerror = () => {
@@ -634,12 +642,12 @@ function selectedDexEntry(id) {
     spriteEl.src= getStaticSpriteUrl(id);
   };
   spriteEl.src=getDexSpriteUrl(id);
-  spriteEl.classList.toggle("silhouette", !isSeen);
+  spriteEl.classList.toggle("silhouette", !isUnlocked );
 
   const ballEl = $("dex-status-ball");
   if (isCaught) {
     ballEl.classList.remove("hidden", "seen-only");
-  } else if (isSeen) {
+  } else if (hasBeenSeen) {
     ballEl.classList.remove("hidden");
     ballEl.classList.add("seen-only");
   } else {
@@ -648,10 +656,10 @@ function selectedDexEntry(id) {
 
   
 
-  renderDexTypes(entry?.types, isSeen);
+  renderDexTypes(entry?.types, isUnlocked);
   renderDexStats(entry);
 
-  if (!isSeen) {
+  if (!isUnlocked) {
     $("dex-flavor-text").innerText = "ENCOUNTER THIS POKEMON IN BATTLE TO UNLOCK POKEDEX DATA.";
   } else if (entry.flavor) {
     $("dex-flavor-text").innerText = entry.flavor;
@@ -676,7 +684,7 @@ function resetDexData() {
   if (!confirm("Reset all progress? This cannot be undone.")) return;
   dex= {entries: {} };
   saveDex();
-  updateDexCount();
+  if (typeof updateDexCount === "function") updateDexCount();
   renderDexList();
   selectedDexEntry(selectedDexId);
 }
